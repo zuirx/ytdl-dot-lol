@@ -1,4 +1,5 @@
 import os
+import sys
 import yt_dlp
 import logging
 import zipfile
@@ -498,7 +499,22 @@ def download_video_task(self, url, type='video', itag=0, typeitag='', quality='b
 @shared_task
 def update_ytdlp_task():
     try:
-        subprocess.run(["pip", "install", "-U", "yt-dlp"], check=True)
-        logger.info("yt-dlp updated successfully.")
+        res = subprocess.run(
+            [sys.executable, "-m", "pip", "install", "-U", "yt-dlp[default]"],
+            capture_output=True,
+            text=True,
+            check=True
+        )
+        logger.info(f"yt-dlp updated successfully: {res.stdout.strip()}")
+
+        subprocess.run(
+            [sys.executable, "-m", "yt_dlp", "--rm-cache-dir"],
+            capture_output=True,
+            text=True,
+            check=False
+        )
+        logger.info("yt-dlp cache cleared successfully.")
+    except subprocess.CalledProcessError as e:
+        logger.error(f"Failed to update yt-dlp (code {e.returncode}): {e.stderr or e.stdout}")
     except Exception as e:
         logger.error(f"Failed to update yt-dlp: {e}")

@@ -227,6 +227,9 @@ class RegionalProxyTests(TestCase):
         self.assertIn('This video may be blocked in my region', content)
         self.assertIn('id="proxy-bar-container" style="display: none;"', content)
         self.assertNotIn('id="geoblock_toggle" name="enable_geoblock" onchange="toggleGeoblockOptions(this.checked)" checked', content)
+        self.assertIn('Features &amp; About', content)
+        self.assertIn('Features &mdash; What it can do', content)
+        self.assertIn('About YTDL.LOL', content)
 
     @patch('main.views.download_video_task.delay')
     def test_initiate_download_with_and_without_geoblock(self, mock_delay):

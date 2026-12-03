@@ -26,12 +26,25 @@
 
     <main class="main-card">
         {% if messages %}
-        {% for m in messages %}
-        <div class="message_sv {{ m.tags }}">
-            <span>{{ m }}</span>
-            <button type="button" class="message-close" onclick="this.parentElement.remove()">×</button>
-        </div>
-        {% endfor %}
+        <noscript>
+            {% for m in messages %}
+            <div class="message_sv {{ m.tags }}">
+                <span>{{ m }}</span>
+                <button type="button" class="message-close" onclick="this.parentElement.remove()">×</button>
+            </div>
+            {% endfor %}
+        </noscript>
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                {% for m in messages %}
+                showAlertModal({
+                    title: {% if 'error' in m.tags %}'Error'{% elif 'warning' in m.tags %}'Warning'{% elif 'success' in m.tags %}'Success'{% else %}'Notice'{% endif %},
+                    message: '{{ m|escapejs }}',
+                    type: '{% if "error" in m.tags %}error{% elif "success" in m.tags %}success{% elif "warning" in m.tags %}warning{% else %}info{% endif %}'
+                });
+                {% endfor %}
+            });
+        </script>
         {% endif %}
 
         <form method="POST" action="{% url 'thumb:home' %}" id="thumb-form">

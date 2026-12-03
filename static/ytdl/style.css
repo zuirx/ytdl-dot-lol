@@ -428,6 +428,104 @@ button {
     gap: 8px;
 }
 
+/* Features & About Details Accordion */
+.features-details {
+    margin-top: 15px;
+    background: var(--trans-bg);
+    border: 1px solid var(--border);
+    transition: border-color 0.2s;
+}
+
+.features-details[open] {
+    border-color: var(--accent);
+}
+
+.features-details summary {
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    list-style: none;
+    transition: color 0.2s, background-color 0.2s;
+}
+
+.features-details summary::-webkit-details-marker {
+    display: none;
+}
+
+.features-details summary::before {
+    content: "►";
+    font-size: 0.7rem;
+    color: var(--accent);
+    transition: transform 0.2s ease;
+}
+
+.features-details[open] summary::before {
+    transform: rotate(90deg);
+}
+
+.features-details summary:hover {
+    color: var(--text-main);
+}
+
+.features-details-body {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.features-heading {
+    margin: 0 0 8px 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.features-list {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.features-list li {
+    margin-bottom: 6px;
+    color: var(--text-muted);
+}
+
+.features-list li strong {
+    color: var(--text-main);
+}
+
+.about-block p {
+    margin: 0 0 8px 0;
+    color: var(--text-muted);
+}
+
+.about-block p strong {
+    color: var(--text-main);
+}
+
+.about-block a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.about-block a:hover {
+    text-decoration: underline;
+}
+
 .listlink {
     color: var(--link-color);
     text-decoration: none;
@@ -853,6 +951,13 @@ input:checked+.slider:before {
     backdrop-filter: blur(5px);
 }
 
+.modal.active,
+.modal.show {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
 .modal-content {
     background-color: var(--bg-card);
     margin: 5% auto;
@@ -864,6 +969,66 @@ input:checked+.slider:before {
     overflow-y: auto;
     position: relative;
     box-shadow: var(--shadow);
+}
+
+.modal-alert {
+    padding: 16px;
+    box-sizing: border-box;
+}
+
+.modal-alert .modal-content {
+    max-width: 480px;
+    width: 100%;
+    margin: 0;
+    padding: 24px;
+    box-sizing: border-box;
+    border-top: 4px solid var(--accent);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    animation: modalPopIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.light-theme .modal-alert .modal-content {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+@keyframes modalPopIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95) translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.modal-alert.type-error .modal-content {
+    border-top-color: var(--danger);
+}
+
+.modal-alert.type-warning .modal-content {
+    border-top-color: var(--accent);
+}
+
+.modal-alert.type-success .modal-content {
+    border-top-color: #4caf50;
+}
+
+.modal-alert.type-info .modal-content {
+    border-top-color: var(--text-muted);
+}
+
+.modal-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.modal-status-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
 }
 
 .modal-header {
@@ -880,14 +1045,20 @@ input:checked+.slider:before {
     border: none !important;
     padding: 0 !important;
     color: var(--text-main);
+    font-size: 1.2rem;
+    font-weight: 600;
 }
 
 .close-modal {
+    background: transparent;
+    border: none;
+    padding: 0 4px;
     color: var(--text-muted);
-    font-size: 28px;
+    font-size: 26px;
     font-weight: bold;
     cursor: pointer;
     line-height: 1;
+    transition: color 0.15s;
 }
 
 .close-modal:hover {
@@ -898,6 +1069,28 @@ input:checked+.slider:before {
     font-size: 0.95rem;
     line-height: 1.6;
     color: var(--text-main);
+}
+
+.modal-alert .modal-body {
+    margin: 16px 0 20px 0;
+    word-break: break-word;
+    white-space: pre-wrap;
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+}
+
+.modal-footer .btn-primary {
+    min-width: 80px;
+    padding: 8px 16px;
+    font-size: 0.9rem;
 }
 
 .modal-body h3 {

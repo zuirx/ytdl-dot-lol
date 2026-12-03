@@ -13,3 +13,213 @@
         rel="noopener">blog</a>) |
     <a href="https://github.com/zuirx/ytdl-dot-lol" target="_blank" rel="noopener">HOST YOUR OWN</a>
 </p>
+
+<!-- Modal Box for Alerts & Warnings -->
+<div id="alert-modal" class="modal modal-alert" role="dialog" aria-modal="true" aria-labelledby="alert-modal-title">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-title-wrap">
+                <span id="alert-modal-icon" class="modal-status-icon"></span>
+                <h2 id="alert-modal-title">Notice</h2>
+            </div>
+            <button type="button" class="close-modal" id="alert-modal-close" onclick="closeAlertModal()" aria-label="Close modal">&times;</button>
+        </div>
+        <div class="modal-body" id="alert-modal-body"></div>
+        <div class="modal-footer" id="alert-modal-footer">
+            <button type="button" class="btn-report" id="alert-modal-report" style="display: none;" onclick="reportModalError(this)">
+                <svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px;">
+                    <path fill="currentColor" d="M13,14H11V10H13M13,18H11V16H13M1,21H23L12,2L1,21Z"/>
+                </svg>
+                Report Error
+            </button>
+            <button type="button" class="btn-primary" id="alert-modal-ok" onclick="closeAlertModal()">OK</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ALERT_MODAL_ICONS = {
+        error: '<svg class="icon modal-icon-error" viewBox="0 0 24 24" style="width:24px;height:24px;fill:var(--danger);"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>',
+        warning: '<svg class="icon modal-icon-warning" viewBox="0 0 24 24" style="width:24px;height:24px;fill:var(--accent);"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>',
+        info: '<svg class="icon modal-icon-info" viewBox="0 0 24 24" style="width:24px;height:24px;fill:var(--text-muted);"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>',
+        success: '<svg class="icon modal-icon-success" viewBox="0 0 24 24" style="width:24px;height:24px;fill:#4caf50;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>'
+    };
+
+    let alertModalQueue = [];
+    let isAlertModalVisible = false;
+    let currentModalOptions = null;
+
+    function showAlertModal(optionsOrMessage, optionalTitle, optionalType) {
+        let opts = {};
+        if (typeof optionsOrMessage === 'object' && optionsOrMessage !== null) {
+            opts = Object.assign({}, optionsOrMessage);
+        } else {
+            opts = {
+                message: String(optionsOrMessage != null ? optionsOrMessage : ''),
+                title: optionalTitle || '',
+                type: optionalType || ''
+            };
+        }
+
+        if (isAlertModalVisible) {
+            alertModalQueue.push(opts);
+            return;
+        }
+
+        displayAlertModal(opts);
+    }
+
+    function displayAlertModal(opts) {
+        const modal = document.getElementById('alert-modal');
+        if (!modal) return;
+
+        currentModalOptions = opts;
+        isAlertModalVisible = true;
+
+        const message = opts.message || '';
+        let title = opts.title || '';
+        let type = (opts.type || '').toLowerCase();
+
+        const lowerMsg = message.toLowerCase();
+        if (!type) {
+            if (lowerMsg.includes('error') || lowerMsg.includes('failed') || lowerMsg.includes('connection error')) {
+                type = 'error';
+            } else if (lowerMsg.includes('geo-restriction') || lowerMsg.includes('geoblock') || lowerMsg.includes('please') || lowerMsg.includes('warning') || lowerMsg.includes('select')) {
+                type = 'warning';
+            } else if (lowerMsg.includes('success') || lowerMsg.includes('ready')) {
+                type = 'success';
+            } else {
+                type = 'info';
+            }
+        }
+
+        if (!title) {
+            if (type === 'error') title = 'Error';
+            else if (type === 'warning') title = 'Warning';
+            else if (type === 'success') title = 'Success';
+            else title = 'Notice';
+        }
+
+        // Set classes on modal
+        modal.className = `modal modal-alert active type-${type}`;
+
+        // Set icon
+        const iconEl = document.getElementById('alert-modal-icon');
+        if (iconEl) {
+            iconEl.innerHTML = ALERT_MODAL_ICONS[type] || ALERT_MODAL_ICONS.info;
+        }
+
+        // Set title
+        const titleEl = document.getElementById('alert-modal-title');
+        if (titleEl) {
+            titleEl.textContent = title;
+        }
+
+        // Set body
+        const bodyEl = document.getElementById('alert-modal-body');
+        if (bodyEl) {
+            bodyEl.textContent = message;
+        }
+
+        // Report button
+        const reportBtn = document.getElementById('alert-modal-report');
+        if (reportBtn) {
+            if (opts.reportable || type === 'error') {
+                reportBtn.style.display = 'inline-flex';
+                reportBtn.disabled = false;
+                reportBtn.textContent = 'Report Error';
+            } else {
+                reportBtn.style.display = 'none';
+            }
+        }
+
+        // Focus OK button
+        const okBtn = document.getElementById('alert-modal-ok');
+        if (okBtn) {
+            setTimeout(() => okBtn.focus(), 50);
+        }
+    }
+
+    function closeAlertModal() {
+        const modal = document.getElementById('alert-modal');
+        if (modal) {
+            modal.classList.remove('active');
+            modal.classList.remove('show');
+        }
+
+        const prevOpts = currentModalOptions;
+        currentModalOptions = null;
+        isAlertModalVisible = false;
+
+        if (prevOpts && typeof prevOpts.onClose === 'function') {
+            try {
+                prevOpts.onClose();
+            } catch (err) {
+                console.error('Error in modal onClose:', err);
+            }
+        }
+
+        if (alertModalQueue.length > 0) {
+            const nextOpts = alertModalQueue.shift();
+            setTimeout(() => displayAlertModal(nextOpts), 100);
+        }
+    }
+
+    function reportModalError(btn) {
+        const bodyEl = document.getElementById('alert-modal-body');
+        const errorMsg = bodyEl ? bodyEl.textContent : '';
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
+
+        const csrfEl = document.querySelector('[name=csrfmiddlewaretoken]');
+        const csrfToken = csrfEl ? csrfEl.value : '';
+
+        fetch('/report_error_ajax/', {
+            method: 'POST',
+            body: new URLSearchParams({
+                url: window.location.href,
+                error: errorMsg
+            }),
+            headers: {
+                'X-CSRFToken': csrfToken,
+                'Content-Type': 'application/x-www-form-urlencoded'
+            }
+        }).then(r => r.json()).then(data => {
+            if (data && data.reported) {
+                btn.textContent = 'Reported ✓';
+                btn.style.opacity = '0.7';
+            } else {
+                btn.textContent = (data && data.reason === 'duplicate') ? 'Already reported' : 'Error';
+                btn.style.opacity = '0.7';
+            }
+        }).catch(err => {
+            console.error(err);
+            btn.textContent = 'Failed';
+            btn.disabled = false;
+        });
+    }
+
+    // Dismiss modal on backdrop click
+    document.addEventListener('DOMContentLoaded', function () {
+        const modal = document.getElementById('alert-modal');
+        if (modal) {
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) {
+                    closeAlertModal();
+                }
+            });
+        }
+    });
+
+    // Dismiss modal on Escape key
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && isAlertModalVisible) {
+            closeAlertModal();
+        }
+    });
+
+    // Override browser alert with modal box
+    window.alert = function (msg) {
+        showAlertModal(msg);
+    };
+</script>

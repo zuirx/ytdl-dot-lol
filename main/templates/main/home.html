@@ -43,22 +43,26 @@
 
     <main class="main-card">
         {% if messages %}
-        {% for m in messages %}
-        <div class="message_sv {{ m.tags }}">
-            <span>{{ m }}</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-                {% if 'error' in m.tags %}
-                <button type="button" class="btn-report" onclick="reportError(this, '{{ m|escapejs }}')" title="Report this error">
-                    <svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px;">
-                        <path fill="currentColor" d="M13,14H11V10H13M13,18H11V16H13M1,21H23L12,2L1,21Z"/>
-                    </svg>
-                    Report
-                </button>
-                {% endif %}
-                <button type="button" class="message-close" onclick="this.parentElement.parentElement.remove()">×</button>
+        <noscript>
+            {% for m in messages %}
+            <div class="message_sv {{ m.tags }}">
+                <span>{{ m }}</span>
+                <button type="button" class="message-close" onclick="this.parentElement.remove()">×</button>
             </div>
-        </div>
-        {% endfor %}
+            {% endfor %}
+        </noscript>
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                {% for m in messages %}
+                showAlertModal({
+                    title: {% if 'error' in m.tags %}'Error'{% elif 'warning' in m.tags %}'Warning'{% elif 'success' in m.tags %}'Success'{% else %}'Notice'{% endif %},
+                    message: '{{ m|escapejs }}',
+                    type: '{% if "error" in m.tags %}error{% elif "success" in m.tags %}success{% elif "warning" in m.tags %}warning{% else %}info{% endif %}',
+                    reportable: {% if 'error' in m.tags %}true{% else %}false{% endif %}
+                });
+                {% endfor %}
+            });
+        </script>
         {% endif %}
 
         <form method="POST" action="{% url 'home_yt' %}" id="main-download-form">
@@ -245,6 +249,52 @@
                     </button>
                 </div>
             </div>
+
+            <details class="features-details">
+                <summary>
+                    <svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px;">
+                        <path fill="currentColor" d="M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z"/>
+                    </svg>
+                    Features &amp; About
+                </summary>
+                <div class="features-details-body">
+                    <div class="features-block">
+                        <h3 class="features-heading">
+                            <svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px;color:var(--accent);">
+                                <path fill="currentColor" d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4M11,16.5L6.5,12L7.91,10.59L11,13.67L16.59,8.09L18,9.5L11,16.5Z"/>
+                            </svg>
+                            Features &mdash; What it can do
+                        </h3>
+                        <ul class="features-list">
+                            <li><strong>Audio &amp; Video Extraction:</strong> One-click download for best audio (MP3, M4A, Opus) or best video (MP4) from YouTube, Reddit, and hundreds of supported websites.</li>
+                            <li><strong>Custom Quality Presets:</strong> Configure your preferred default video and audio quality (Lowest, Low, Medium, High, Best) via the Settings panel.</li>
+                            <li><strong>Format Inspection &amp; Stream Mixing:</strong> Click <em>Pull Options</em> to view individual resolutions, codecs, fps, and file sizes, and merge chosen audio/video streams with FFmpeg.</li>
+                            <li><strong>YouTube Playlist Downloader:</strong> Retrieve full YouTube playlists, select individual videos or select all for batch downloading.</li>
+                            <li><strong>Regional Proxy Bypass:</strong> Detect geo-restricted videos and automatically bypass region blocks using fast regional proxies.</li>
+                            <li><strong>Age-Restriction &amp; Bot Protection:</strong> Automatic Chrome cookie extraction and Node.js challenge solving for restricted media.</li>
+                            <li><strong>Real-Time Async Processing:</strong> Background downloads handled with live progress percentage, status updates, and download cancellation.</li>
+                        </ul>
+                    </div>
+
+                    <div class="about-block">
+                        <h3 class="features-heading">
+                            <svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px;color:var(--accent);">
+                                <path fill="currentColor" d="M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"/>
+                            </svg>
+                            About YTDL.LOL
+                        </h3>
+                        <p>
+                            <strong>YTDL.LOL</strong> is a clean, lightweight, and modern web frontend for 
+                            <a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">yt-dlp</a>. 
+                            It gives you the full power of command-line media extraction directly in your browser with zero bloat, no tracking, and no ads.
+                        </p>
+                        <p style="margin-bottom: 0;">
+                            This project is 100% open-source (<a href="https://github.com/zuirx/ytdl-dot-lol" target="_blank" rel="noopener">GPL-2.0-or-later</a>) and privacy-first.
+                            Downloaded files are temporary and cleaned up automatically.
+                        </p>
+                    </div>
+                </div>
+            </details>
         </form>
 
         <!-- progress bar container -->
@@ -499,7 +549,11 @@
             const vChecked = document.querySelectorAll('input[id$="_vcheck"]:checked');
             const aChecked = document.querySelectorAll('input[id$="_acheck"]:checked');
             if (vChecked.length !== 1 || aChecked.length !== 1) {
-                alert('Please select exactly 1 video and 1 audio track.');
+                showAlertModal({
+                    title: 'Mix Selection',
+                    message: 'Please select exactly 1 video and 1 audio track.',
+                    type: 'warning'
+                });
                 return;
             }
             document.getElementById('mix-form').submit();
@@ -568,8 +622,12 @@
             const feedback = document.getElementById('region-feedback');
 
             if (!url) {
-                alert('Please enter a YouTube video URL first.');
-                urlInput.focus();
+                showAlertModal({
+                    title: 'Missing URL',
+                    message: 'Please enter a YouTube video URL first.',
+                    type: 'warning',
+                    onClose: () => urlInput.focus()
+                });
                 return;
             }
 
@@ -718,7 +776,11 @@
                     })
                     .catch(err => {
                         console.error("Cancel failed", err);
-                        alert("Failed to cancel task. It may have already finished or failed.");
+                        showAlertModal({
+                            title: 'Cancel Download',
+                            message: 'Failed to cancel task. It may have already finished or failed.',
+                            type: 'warning'
+                        });
                         btn.disabled = false;
                         btn.textContent = "Cancel Download";
                     });
@@ -800,13 +862,22 @@
                     currentTaskId = data.task_id;
                     pollTaskStatus(data.task_id);
                 } else {
-                    alert('Error: ' + (data.error || 'Failed to start download'));
+                    showAlertModal({
+                        title: 'Download Error',
+                        message: data.error || 'Failed to start download',
+                        type: 'error',
+                        reportable: true
+                    });
                     container.classList.remove('active');
                     buttons.forEach(btn => btn.disabled = false);
                 }
             } catch (err) {
                 console.error(err);
-                alert('Connection error');
+                showAlertModal({
+                    title: 'Connection Error',
+                    message: 'Failed to communicate with the server. Please check your connection.',
+                    type: 'error'
+                });
                 container.classList.remove('active');
                 buttons.forEach(btn => btn.disabled = false);
             }
@@ -867,9 +938,18 @@
                         if (isGeoBlocked) {
                             toggleGeoblockOptions(true);
                             checkVideoRegion();
-                            alert('Geo-restriction detected: This video is blocked in your region.\nProxy bypass options have been enabled below. You can retry with an available region or custom proxy.');
+                            showAlertModal({
+                                title: 'Geo-restriction Detected',
+                                message: 'This video is blocked in your region.\nProxy bypass options have been enabled below. You can retry with an available region or custom proxy.',
+                                type: 'warning'
+                            });
                         } else {
-                            alert('Download failed: ' + errMsg);
+                            showAlertModal({
+                                title: 'Download Failed',
+                                message: errMsg,
+                                type: 'error',
+                                reportable: true
+                            });
                         }
                     }
                 } catch (err) {
@@ -881,7 +961,7 @@
         // Intercept all download forms
         document.addEventListener('DOMContentLoaded', () => {
             // Check for any geo-block error messages rendered on page load
-            const alertSpans = document.querySelectorAll('.alert span');
+            const alertSpans = document.querySelectorAll('.alert span, .message_sv span, #alert-modal-body');
             alertSpans.forEach(span => {
                 const text = span.textContent.toLowerCase();
                 if (text.includes('not available in your country') || text.includes('geo-restricted') || text.includes('country') || text.includes('proxy')) {

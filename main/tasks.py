@@ -518,3 +518,30 @@ def update_ytdlp_task():
         logger.error(f"Failed to update yt-dlp (code {e.returncode}): {e.stderr or e.stdout}")
     except Exception as e:
         logger.error(f"Failed to update yt-dlp: {e}")
+
+
+@shared_task
+def daily_best_video_test_task():
+    """Run the automated Best Video E2E tester daily."""
+    script_path = os.path.join(settings.BASE_DIR, "test_best_video.py")
+    cmd = [
+        sys.executable,
+        script_path,
+        "--base-url",
+        "http://127.0.0.1:8001",
+        "--isolated",
+    ]
+    res = subprocess.run(
+        cmd,
+        cwd=str(settings.BASE_DIR),
+        capture_output=True,
+        text=True,
+        timeout=240,
+    )
+    if res.returncode != 0:
+        err_out = (res.stderr or res.stdout or "").strip()
+        logger.error(f"Daily Best Video test failed (code {res.returncode}):\n{err_out}")
+        raise RuntimeError(f"Daily Best Video test failed (code {res.returncode}): {err_out[-1000:]}")
+
+    logger.info(f"Daily Best Video test passed:\n{res.stdout.strip()}")
+    return {"status": "passed", "output": res.stdout.strip()}

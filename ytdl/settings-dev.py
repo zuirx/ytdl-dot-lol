@@ -1,6 +1,7 @@
 from pathlib import Path
 from dotenv import load_dotenv
 import os, shutil, sys
+from celery.schedules import crontab
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -114,6 +115,10 @@ CELERY_BEAT_SCHEDULE = {
     'update-ytdlp-every-hour': {
         'task': 'main.tasks.update_ytdlp_task',
         'schedule': 3600.0,
+    },
+    'daily-best-video-test': {
+        'task': 'main.tasks.daily_best_video_test_task',
+        'schedule': crontab(hour=12, minute=0),  # 09:00 America/Sao_Paulo (UTC-3)
     },
 }
 

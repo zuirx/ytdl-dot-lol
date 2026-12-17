@@ -185,6 +185,7 @@ cython_debug/
 TODO.md
 
 /ytdl-downloads
+/test-downloads/
 /content-mix/
 /content-downloads/
 /content-playlist
